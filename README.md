@@ -36,6 +36,27 @@ from `requirements-build.txt`, and creates a single-file, windowed executable
 at `dist\dedupCopy.exe`. This is an executable, not an installer. Re-run the
 script after changing the app.
 
+## Build a standalone Linux executable
+
+Run this script on Linux; PyInstaller does not cross-compile between operating
+systems:
+
+```bash
+bash build.sh
+```
+
+The script creates an isolated `.build-venv-linux`, installs PyInstaller, and
+builds `dist/dedupCopy`. Tkinter and Python's `venv` support must be installed
+for the selected Python. On Debian or Ubuntu, install them with:
+
+```bash
+sudo apt install python3-tk python3-venv
+```
+
+Build on the Linux distribution where you plan to run the executable, since
+Linux binaries may depend on system libraries. The result is a standalone
+executable, not an installer.
+
 ## Free code signing for eligible open-source projects
 
 The executable produced locally is unsigned, so Windows Smart App Control may
@@ -98,6 +119,7 @@ dedupCopy/
 ├── LICENSE
 ├── dedupCopy.py
 ├── build.bat
+├── build.sh
 ├── requirements-build.txt
 ├── source/          # Sample input files
 ├── destination/     # Sample output files
