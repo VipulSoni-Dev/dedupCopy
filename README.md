@@ -36,6 +36,25 @@ from `requirements-build.txt`, and creates a single-file, windowed executable
 at `dist\dedupCopy.exe`. This is an executable, not an installer. Re-run the
 script after changing the app.
 
+## Free code signing for eligible open-source projects
+
+The executable produced locally is unsigned, so Windows Smart App Control may
+block it. Eligible open-source projects can apply to the
+[SignPath Foundation](https://signpath.org/) for free code signing. Approval
+and SignPath project setup are required before the signing workflow can run.
+
+After setup, add these GitHub Actions settings under the repository's
+**Settings → Secrets and variables → Actions**:
+
+- Secret: `SIGNPATH_API_TOKEN`
+- Variables: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, and
+  `SIGNPATH_SIGNING_POLICY_SLUG`
+
+Then run **Build and sign Windows executable** from the repository's
+**Actions** tab. The signed executable will be available as the
+`dedupCopy-signed` workflow artifact. Until signing is configured, run the app
+from source with `python dedupCopy.py`.
+
 ## Run on Windows
 
 Open PowerShell in the project folder and run:
@@ -75,6 +94,8 @@ app. Some files have identical contents so you can observe duplicate skipping.
 
 ```text
 dedupCopy/
+├── .github/workflows/sign-windows.yml
+├── LICENSE
 ├── dedupCopy.py
 ├── build.bat
 ├── requirements-build.txt
