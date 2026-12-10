@@ -22,6 +22,20 @@ folder to a destination while skipping files with duplicate content.
 
 No third-party Python packages are required.
 
+## Build a standalone Windows executable
+
+The build requires Windows, Python with Tkinter/Tcl-Tk support, and an internet
+connection for the initial PyInstaller install. From the project folder, run:
+
+```powershell
+.\build.bat
+```
+
+The script creates an isolated `.build-venv`, installs the build dependency
+from `requirements-build.txt`, and creates a single-file, windowed executable
+at `dist\dedupCopy.exe`. This is an executable, not an installer. Re-run the
+script after changing the app.
+
 ## Run on Windows
 
 Open PowerShell in the project folder and run:
@@ -62,6 +76,8 @@ app. Some files have identical contents so you can observe duplicate skipping.
 ```text
 dedupCopy/
 ├── dedupCopy.py
+├── build.bat
+├── requirements-build.txt
 ├── source/          # Sample input files
 ├── destination/     # Sample output files
 └── README.md
