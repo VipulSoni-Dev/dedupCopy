@@ -30,7 +30,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-"%BUILD_PYTHON%" -m PyInstaller --noconfirm --clean --onefile --windowed --name dedupCopy --distpath "%~dp0dist" --workpath "%~dp0build" --specpath "%~dp0build" "%~dp0dedupCopy.py"
+"%BUILD_PYTHON%" -m PyInstaller --noconfirm --clean --onefile --windowed --name dedupCopy --icon "%~dp0assets\dedupcopy.ico" --add-data "%~dp0assets\dedupcopy.png;assets" --distpath "%~dp0dist" --workpath "%~dp0build" --specpath "%~dp0build" "%~dp0dedupCopy.py"
 if errorlevel 1 (
     echo PyInstaller failed to build dedupCopy.
     exit /b 1

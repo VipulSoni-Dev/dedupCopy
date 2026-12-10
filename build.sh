@@ -26,6 +26,7 @@ fi
     --clean \
     --onefile \
     --name dedupCopy \
+    --add-data "$PROJECT_ROOT/assets/dedupcopy.png:assets" \
     --distpath "$PROJECT_ROOT/dist" \
     --workpath "$PROJECT_ROOT/build/linux" \
     --specpath "$PROJECT_ROOT/build/linux" \

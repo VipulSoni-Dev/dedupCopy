@@ -18,9 +18,15 @@ import hashlib
 import os
 import queue
 import shutil
+import sys
 import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
+
+
+def resource_path(relative_path):
+    base_path = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
+    return os.path.join(base_path, relative_path)
 
 
 class DedupCopyApp:
@@ -455,6 +461,7 @@ class DedupCopyApp:
 
 if __name__ == "__main__":
     root = tk.Tk()
+    icon = tk.PhotoImage(file=resource_path(os.path.join("assets", "dedupcopy.png")))
+    root.iconphoto(True, icon)
     app = DedupCopyApp(root)
     app.root.mainloop()
-    # root.mainloop()

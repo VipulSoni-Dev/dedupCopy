@@ -12,6 +12,7 @@ folder to a destination while skipping files with duplicate content.
   again.
 - Preserves source subfolder structure for copied files.
 - Shows scan progress, copied and skipped counts, and file errors.
+- Uses a custom file-and-checkmark app icon.
 - Keeps the source files unchanged.
 
 ## Requirements
@@ -118,6 +119,7 @@ dedupCopy/
 ├── .github/workflows/sign-windows.yml
 ├── LICENSE
 ├── dedupCopy.py
+├── assets/           # App icon assets
 ├── build.bat
 ├── build.sh
 ├── requirements-build.txt
