@@ -1,23 +1,36 @@
-name: Build and sign Windows executable
+name: Release signed Windows build
 
 on:
-  workflow_dispatch:
+  push:
+    tags:
+      - "v*.*.*"
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 jobs:
-  build-and-sign:
+  release:
+    if: vars.SIGNPATH_READY == 'true'
     runs-on: windows-latest
+    environment: signed-release
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.15"
+
+      - name: Validate release version
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          if ($tag -notmatch '^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$') {
+            throw "Release tag must use vMAJOR.MINOR.PATCH format."
+          }
+          "DEDUPCOPY_VERSION=$($tag.Substring(1))" >> $env:GITHUB_ENV
 
       - name: Build unsigned executable
         shell: cmd
@@ -36,12 +49,21 @@ jobs:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
           project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
           signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           output-artifact-directory: signed
+          wait-for-completion: true
 
-      - name: Upload signed executable
-        uses: actions/upload-artifact@v7
+      - name: Publish signed GitHub release
+        uses: softprops/action-gh-release@v3
         with:
-          name: dedupCopy-signed
-          path: signed/dedupCopy.exe
+          name: dedupCopy ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          body: |
+            **Code signing policy**
+
+            Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+            See the [Code Signing Policy](https://github.com/VipulSoni-Dev/dedupCopy#code-signing-policy).
+          files: signed/dedupCopy.exe
+          fail_on_unmatched_files: true

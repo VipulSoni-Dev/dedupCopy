@@ -18,9 +18,17 @@ if not exist "%BUILD_PYTHON%" (
     )
 )
 
+if not defined DEDUPCOPY_VERSION set "DEDUPCOPY_VERSION=0.1.0"
+
 "%BUILD_PYTHON%" -c "import tkinter"
 if errorlevel 1 (
     echo Tkinter is missing. Install Python with Tcl/Tk support, then run this script again.
+    exit /b 1
+)
+
+"%BUILD_PYTHON%" "%~dp0generate_version_info.py" "%DEDUPCOPY_VERSION%" "%~dp0build\version_info.txt"
+if errorlevel 1 (
+    echo Failed to generate Windows version metadata.
     exit /b 1
 )
 
@@ -30,7 +38,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-"%BUILD_PYTHON%" -m PyInstaller --noconfirm --clean --onefile --windowed --name dedupCopy --icon "%~dp0assets\dedupcopy.ico" --add-data "%~dp0assets\dedupcopy.png;assets" --distpath "%~dp0dist" --workpath "%~dp0build" --specpath "%~dp0build" "%~dp0dedupCopy.py"
+"%BUILD_PYTHON%" -m PyInstaller --noconfirm --clean --onefile --windowed --name dedupCopy --icon "%~dp0assets\dedupcopy.ico" --version-file "%~dp0build\version_info.txt" --add-data "%~dp0assets\dedupcopy.png;assets" --distpath "%~dp0dist" --workpath "%~dp0build" --specpath "%~dp0build" "%~dp0dedupCopy.py"
 if errorlevel 1 (
     echo PyInstaller failed to build dedupCopy.
     exit /b 1

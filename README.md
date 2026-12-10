@@ -37,6 +37,10 @@ from `requirements-build.txt`, and creates a single-file, windowed executable
 at `dist\dedupCopy.exe`. This is an executable, not an installer. Re-run the
 script after changing the app.
 
+For local builds, the Windows file metadata defaults to version `0.1.0`. Set
+`DEDUPCOPY_VERSION` to a `MAJOR.MINOR.PATCH` version before building to change
+it.
+
 ## Build a standalone Linux executable
 
 Run this script on Linux; PyInstaller does not cross-compile between operating
@@ -58,24 +62,86 @@ Build on the Linux distribution where you plan to run the executable, since
 Linux binaries may depend on system libraries. The result is a standalone
 executable, not an installer.
 
-## Free code signing for eligible open-source projects
+## Code Signing Policy
 
-The executable produced locally is unsigned, so Windows Smart App Control may
-block it. Eligible open-source projects can apply to the
-[SignPath Foundation](https://signpath.org/) for free code signing. Approval
-and SignPath project setup are required before the signing workflow can run.
+Free code signing provided by [SignPath.io](https://about.signpath.io),
+certificate by [SignPath Foundation](https://signpath.org/). SignPath
+Foundation approval and account setup are pending; no binary is represented as
+signed until the signing request completes.
 
-After setup, add these GitHub Actions settings under the repository's
-**Settings → Secrets and variables → Actions**:
+### Project roles
 
-- Secret: `SIGNPATH_API_TOKEN`
-- Variables: `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, and
-  `SIGNPATH_SIGNING_POLICY_SLUG`
+- **Author and maintainer:** Vipul Soni.
+- **Source review:** The project maintainer reviews source changes before
+  release.
+- **Signing approvers:** The authorized approver must be designated in the
+  SignPath project before signing is enabled. Every release signing request
+  requires manual approval.
 
-Then run **Build and sign Windows executable** from the repository's
-**Actions** tab. The signed executable will be available as the
-`dedupCopy-signed` workflow artifact. Until signing is configured, run the app
-from source with `python dedupCopy.py`.
+All accounts with access to the source repository or signing project must use
+multi-factor authentication.
+
+### Build and version integrity
+
+- Source code and build scripts are publicly maintained in the
+  [dedupCopy GitHub repository](https://github.com/VipulSoni-Dev/dedupCopy).
+- Only Windows binaries built from this project's source code are submitted for
+  signing.
+- Official Windows releases are built from version tags in the format
+  `vMAJOR.MINOR.PATCH` by GitHub Actions.
+- The executable metadata sets **ProductName** to `dedupCopy` and **ProductVersion**
+  to the version tag.
+- Before signing is enabled, the SignPath artifact configuration must enforce
+  these product-name and product-version values.
+- The `signed-release` GitHub environment must be configured with required
+  reviewers. The SignPath signing policy must also require manual approval.
+  The signing approver's identity and these approval controls must be confirmed
+  before setting `SIGNPATH_READY` to `true`.
+
+This policy applies to official Windows executable releases of dedupCopy.
+
+### Privacy
+
+The application processes files locally and does not transmit file contents,
+filenames, or personal information. It will not transfer information to other
+networked systems. Separately, after signing is configured, the project's
+tag-based release workflow uploads release binaries to GitHub and submits them
+to SignPath.
+
+### Releases and signing setup
+
+SignPath Foundation requires a public release before accepting a project for
+signing. To publish an initial unsigned Windows release, choose a version and
+build with matching executable metadata. For example, for version `0.1.0`,
+run these commands in PowerShell:
+
+```powershell
+$env:DEDUPCOPY_VERSION = "0.1.0"
+.\build.bat
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Then create a GitHub Release for that tag and attach `dist\dedupCopy.exe`.
+Include a link to this Code Signing Policy in the release description and
+clearly state that the initial binary is unsigned and SignPath approval is
+pending. The signing job is skipped until the `SIGNPATH_READY` repository
+variable is set to `true`.
+
+After SignPath approval, configure the GitHub.com trusted build system, the
+project, the artifact configuration, and the manually approved signing policy.
+Then add these GitHub Actions settings under **Settings → Secrets and
+variables → Actions**:
+
+- Secret: `SIGNPATH_API_TOKEN` (a token with submitter permission).
+- Variables: `SIGNPATH_READY` (`true` only after all signing controls are
+  configured), `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`,
+  `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG`, and `SIGNPATH_SIGNING_POLICY_SLUG`.
+
+Configure required reviewers for the `signed-release` environment under
+**Settings → Environments**. After that, pushing a valid version tag starts the
+build, pauses for approval, submits the executable to SignPath, and publishes
+the signed binary as a GitHub Release.
 
 ## Run on Windows
 
@@ -119,6 +185,7 @@ dedupCopy/
 ├── .github/workflows/sign-windows.yml
 ├── LICENSE
 ├── dedupCopy.py
+├── generate_version_info.py
 ├── assets/           # App icon assets
 ├── build.bat
 ├── build.sh
